@@ -29,3 +29,5 @@ criar_aluno_teste.py
 criar_professor_teste.py
 
 *.db
+# Certificador para criação do professor inicial
+certificador_backup_auditoria.db
