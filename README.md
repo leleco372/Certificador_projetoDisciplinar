@@ -134,7 +134,7 @@ Armazena os dados relacionados às matrículas:
 - `grade_de_horarios`
 - `notas`
 
-O campo `id_curso` possui relacionamento com a tabela de cursos.
+Os campos `id_institucional` e `id_curso` são chaves estrangeiras que relacionam a matrícula, respectivamente, às tabelas `aluno` e `cursos`. A combinação desses dois campos possui uma restrição de unicidade, impedindo que o mesmo aluno seja matriculado mais de uma vez no mesmo curso.
 
 ---
 
@@ -142,11 +142,12 @@ O campo `id_curso` possui relacionamento com a tabela de cursos.
 
 Os principais relacionamentos definidos no banco envolvem:
 
-- Professor e atividade.
-- Curso e atividade.
-- Curso e matrícula.
+- **Professor e Atividade:** um professor pode cadastrar e gerenciar atividades.
+- **Curso e Atividade:** um curso pode estar associado a diferentes atividades.
+- **Aluno e Matrícula:** um aluno pode possuir várias matrículas.
+- **Curso e Matrícula:** um curso pode possuir várias matrículas.
 
-As chaves estrangeiras garantem a integridade dos relacionamentos entre as tabelas.
+As chaves estrangeiras garantem a integridade dos relacionamentos entre as tabelas, impedindo matrículas associadas a alunos ou cursos inexistentes.
 
 Exemplos:
 
@@ -160,6 +161,12 @@ professores.id_professor
 atividades.id_curso
         ↓
 cursos.id_curso
+```
+
+```text
+matricula.id_institucional
+        ↓
+aluno.id_institucional
 ```
 
 ```text
@@ -184,7 +191,7 @@ Através da API é possível executar operações como:
 - Validação de chaves estrangeiras.
 - Tratamento global de erros de integridade.
 
-As sessões de banco de dados são gerenciadas utilizando `AsyncSession`, permitindo que as operações sejam realizadas de forma assíncrona. Na inicialização da aplicação (`lifespan`), as tabelas são criadas automaticamente caso ainda não existam no banco.
+As sessões de banco de dados são gerenciadas utilizando `AsyncSession`, permitindo que as operações sejam realizadas de forma assíncrona. Na inicialização da aplicação (`lifespan`), as tabelas são criadas automaticamente caso ainda não existam no banco. No SQLite, a aplicação habilita a verificação de chaves estrangeiras por conexão, reforçando a integridade referencial.
 
 ---
 
@@ -529,7 +536,8 @@ tests/
 - Retorno dos dados do usuário autenticado (`/auth/me`).
 - Cadastro, consulta, listagem e atualização de alunos, professores, matrículas e atividades.
 - Bloqueio de e-mail duplicado para alunos e professores.
-- Bloqueio de matrícula duplicada no mesmo curso e matrícula em curso inexistente.
+- Bloqueio de matrícula duplicada no mesmo curso e matrícula vinculada a curso inexistente.
+- Testes diretos de integridade do banco para impedir matrículas com aluno inexistente, curso inexistente ou duplicadas.
 - Consulta de registros inexistentes retornando `404`.
 
 ### Executar os testes
@@ -540,14 +548,14 @@ Com as dependências instaladas, execute na raiz do projeto:
 python -m pytest -v
 ```
 
-A suíte atual possui **34 testes automatizados**, distribuídos em:
+A suíte atual possui **37 testes automatizados**, distribuídos em:
 
 - 7 testes de autenticação (`test_auth.py`).
 - 4 testes de autorização (`test_autorizacao.py`).
 - 5 testes funcionais (`test_funcionalidade.py`).
-- 18 testes de CRUD, cenários negativos e regras de negócio (`test_regras_negocio_crud.py`).
+- 21 testes de CRUD, cenários negativos, regras de negócio e integridade do banco de dados (`test_regras_negocio_crud.py`).
 
-**Resultado da execução atual: 34 testes aprovados, sem falhas.**
+**Resultado da execução atual: 37 testes aprovados, sem falhas.**
 
 Os testes utilizam SQLite em memória, por meio de `aiosqlite`, para realizar a validação automatizada de forma isolada sem depender de banco de dados externo.
 
@@ -599,7 +607,7 @@ O projeto foi desenvolvido como parte de um projeto disciplinar e contempla:
 - Operações CRUD completas e validação de regras de negócio.
 - Tratamento global padronizado de erros de integridade e status codes HTTP.
 - Autenticação com JWT e controle de permissões para os perfis de Aluno e Professor.
-- Configuração do Pytest com 34 testes automatizados aprovados.
+- Configuração do Pytest com 37 testes automatizados aprovados.
 - Arquivos de configuração preparados para deploy (`Dockerfile`, `Procfile` e `.dockerignore`).
 
 ---
