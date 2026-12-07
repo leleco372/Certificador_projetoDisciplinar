@@ -1,7 +1,7 @@
-
 import pytest
 import pytest_asyncio
 from httpx import AsyncClient, ASGITransport
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from sqlalchemy.pool import StaticPool
 from app.main import app
@@ -21,6 +21,14 @@ async def test_engine():
         connect_args={"check_same_thread": False},
         poolclass=StaticPool
     )
+    @event.listens_for(engine.sync_engine, "connect")
+    def habilitar_chaves_estrangeiras(
+        dbapi_connection,
+        connection_record,
+    ):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
     async with engine.begin() as connection:
         await connection.run_sync(
             settings.DBBaseModel.metadata.create_all
@@ -31,7 +39,6 @@ async def test_engine():
             settings.DBBaseModel.metadata.drop_all
         )
     await engine.dispose()
-
 @pytest_asyncio.fixture
 async def client(test_engine):
     TestSession = async_sessionmaker(

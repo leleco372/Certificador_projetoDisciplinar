@@ -1,9 +1,25 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    ForeignKey,
+    UniqueConstraint,
+)
+
 from app.core.configs import settings
 
 
 class MatriculaModel(settings.DBBaseModel):
     __tablename__ = "matricula"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "id_institucional",
+            "id_curso",
+            name="uq_matricula_aluno_curso",
+        ),
+    )
 
     id_matricula = Column(
         Integer,
@@ -13,6 +29,7 @@ class MatriculaModel(settings.DBBaseModel):
 
     id_institucional = Column(
         Integer,
+        ForeignKey("aluno.id_institucional"),
         nullable=False
     )
 
